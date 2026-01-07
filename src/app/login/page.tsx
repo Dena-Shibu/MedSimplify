@@ -11,10 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/logo';
-import { useToast } from '@/hooks/use-toast';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { Spinner } from '@/components/spinner';
+import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -23,7 +22,6 @@ const formSchema = z.object({
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
   const auth = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -37,29 +35,10 @@ export default function LoginPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-        await signInWithEmailAndPassword(auth, values.email, values.password);
+        await initiateEmailSignIn(auth, values.email, values.password);
         // The AuthProvider will handle redirection on successful login
     } catch (error: any) {
-        let errorMessage = 'An unexpected error occurred. Please try again.';
-        if (error.code) {
-            switch(error.code) {
-                case 'auth/user-not-found':
-                case 'auth/wrong-password':
-                case 'auth/invalid-credential':
-                    errorMessage = 'Invalid email or password.';
-                    break;
-                case 'auth/invalid-email':
-                    errorMessage = 'Please enter a valid email address.';
-                    break;
-                default:
-                    break;
-            }
-        }
-        toast({
-            variant: 'destructive',
-            title: 'Login Failed',
-            description: errorMessage,
-        });
+        // Errors are handled by the toast in initiateEmailSignIn
     } finally {
         setIsLoading(false);
     }
