@@ -17,8 +17,8 @@ const BrainChatIcon = (props: React.SVGProps<SVGSVGElement>) => (
         y2="12"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stopColor="#22C55E" />
-        <stop offset="1" stopColor="#0EA5E9" />
+        <stop stopColor="hsl(var(--accent))" />
+        <stop offset="1" stopColor="hsl(var(--primary))" />
       </linearGradient>
     </defs>
     <path
@@ -81,8 +81,8 @@ export const Logo: FC = () => {
       <BrainChatIcon className="h-8 w-auto" />
       <div className="flex flex-col">
         <span className="font-headline text-xl font-bold leading-none tracking-tight">
-          <span className="text-sky-500">Med</span>
-          <span className="text-green-500">Simplify</span>
+          <span className="text-primary">Med</span>
+          <span className="text-accent">Simplify</span>
         </span>
         <span className="hidden text-xs text-muted-foreground md:inline-block">
           Understand Your Health, Simplified by AI
