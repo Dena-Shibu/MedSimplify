@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { useState } from 'react';
 import Link from 'next/link';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { serverTimestamp } from 'firebase/firestore';
+import { serverTimestamp, doc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +17,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirestore } from '@/firebase';
 import { Spinner } from '@/components/spinner';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { doc } from 'firebase/firestore';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -46,10 +45,13 @@ export default function SignUpPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
+      if (!firestore) {
+          throw new Error('Firestore is not initialized');
+      }
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      if (user && firestore) {
+      if (user) {
         const userDocRef = doc(firestore, 'users', user.uid);
         const userData = {
           id: user.uid,
@@ -75,6 +77,7 @@ export default function SignUpPage() {
                     errorMessage = 'Please enter a valid email address.';
                     break;
                 default:
+                    console.error('Sign Up Error:', error);
                     break;
             }
         }
