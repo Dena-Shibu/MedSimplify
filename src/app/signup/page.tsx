@@ -69,7 +69,7 @@ export default function SignUpPage() {
                     errorMessage = 'This email is already registered.';
                     break;
                 case 'auth/weak-password':
-                    errorMessage = 'The password is too weak.';
+                    errorMessage = 'The password is too weak. It must be at least 8 characters long.';
                     break;
                 case 'auth/invalid-email':
                     errorMessage = 'Please enter a valid email address.';
