@@ -4,36 +4,15 @@
  * @fileOverview This file defines a Genkit flow for suggesting relevant questions a user can ask their doctor based on their medical report analysis.
  *
  * - `suggestQuestionsForDoctor`: A function that takes medical report findings as input and returns a list of suggested questions for the doctor.
- * - `SuggestQuestionsForDoctorInput`: The input type for the `suggestQuestionsForDoctor` function.
- * - `SuggestQuestionsForDoctorOutput`: The return type for the `suggestQuestionsForDoctor` function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-const SuggestQuestionsForDoctorInputSchema = z.object({
-  abnormalFindings: z
-    .string()
-    .describe(
-      'A summary of the abnormal findings from the medical report analysis.'
-    ),
-});
-
-export type SuggestQuestionsForDoctorInput = z.infer<
-  typeof SuggestQuestionsForDoctorInputSchema
->;
-
-const SuggestQuestionsForDoctorOutputSchema = z.object({
-  questions: z
-    .array(z.string())
-    .describe(
-      'A list of questions the user can ask their doctor, tailored to the medical report findings.'
-    ),
-});
-
-export type SuggestQuestionsForDoctorOutput = z.infer<
-  typeof SuggestQuestionsForDoctorOutputSchema
->;
+import {
+  SuggestQuestionsForDoctorInputSchema,
+  SuggestQuestionsForDoctorOutputSchema,
+  type SuggestQuestionsForDoctorInput,
+  type SuggestQuestionsForDoctorOutput,
+} from '@/ai/schemas/doctor-questions';
 
 export async function suggestQuestionsForDoctor(
   input: SuggestQuestionsForDoctorInput

@@ -1,4 +1,4 @@
-import type { ExplainMedicalReportOutput } from '@/ai/flows/explain-medical-report';
+import type { ExplainMedicalReportOutput } from '@/ai/schemas/medical-report';
 import {
   Accordion,
   AccordionContent,
