@@ -12,7 +12,7 @@ export default function Home() {
       <main className="flex flex-1 flex-col gap-4 p-4 md:p-8">
         <div className="mx-auto grid w-full max-w-4xl gap-2">
           <h1 className="font-headline text-3xl font-bold leading-tight tracking-tighter md:text-4xl">
-            Health Report Analyzer
+            MedSimplify
           </h1>
           <p className="text-muted-foreground md:text-lg">
             Get simplified explanations of your medical reports. Paste your report text below to get started.
