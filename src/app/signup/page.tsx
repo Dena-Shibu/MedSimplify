@@ -56,7 +56,8 @@ export default function SignUpPage() {
           email: user.email,
           createdAt: serverTimestamp(),
         };
-        setDocumentNonBlocking(userDocRef, userData, {});
+        // This function does not block and handles its own errors.
+        setDocumentNonBlocking(userDocRef, userData, { merge: true });
       }
       
       // The AuthProvider will handle redirection on successful signup

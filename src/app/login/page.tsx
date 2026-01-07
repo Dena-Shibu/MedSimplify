@@ -12,7 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/logo';
 import { useToast } from '@/hooks/use-toast';
-import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { Spinner } from '@/components/spinner';
 
@@ -37,7 +37,7 @@ export default function LoginPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-        await initiateEmailSignIn(auth, values.email, values.password);
+        await signInWithEmailAndPassword(auth, values.email, values.password);
         // The AuthProvider will handle redirection on successful login
     } catch (error: any) {
         let errorMessage = 'An unexpected error occurred. Please try again.';
@@ -45,6 +45,7 @@ export default function LoginPage() {
             switch(error.code) {
                 case 'auth/user-not-found':
                 case 'auth/wrong-password':
+                case 'auth/invalid-credential':
                     errorMessage = 'Invalid email or password.';
                     break;
                 case 'auth/invalid-email':
