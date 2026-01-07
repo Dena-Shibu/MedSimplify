@@ -14,20 +14,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (isUserLoading) return; // Wait until user is loaded
+    if (isUserLoading) {
+      // Do nothing while user state is loading to prevent premature redirects.
+      return;
+    }
 
-    const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
+    const isProtectedRoute = protectedRoutes.includes(pathname);
     const isAuthRoute = authRoutes.includes(pathname);
 
+    // If user is not logged in and is trying to access a protected route, redirect to login.
     if (!user && isProtectedRoute) {
       router.push('/login');
     }
 
+    // If user is logged in and is trying to access an auth route (login/signup), redirect to home.
     if (user && isAuthRoute) {
       router.push('/');
     }
   }, [user, isUserLoading, router, pathname]);
 
+  // While loading, show a spinner on all routes to prevent content flash.
   if (isUserLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -36,24 +42,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  // Allow access to auth pages if not logged in
-  if (!user && authRoutes.includes(pathname)) {
-    return <>{children}</>;
-  }
-  
-  // Allow access to protected pages if logged in
-  if (user && protectedRoutes.some(route => pathname.startsWith(route))) {
-    return <>{children}</>;
-  }
+  const isProtectedRoute = protectedRoutes.includes(pathname);
+  const isAuthRoute = authRoutes.includes(pathname);
 
-  // For cases where routing is not yet complete, show a spinner
-  if ((!user && protectedRoutes.some(route => pathname.startsWith(route))) || (user && authRoutes.includes(pathname))) {
+  // If user is not logged in and trying to access a protected route, show a spinner while redirecting.
+  if (!user && isProtectedRoute) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <Spinner size="large" />
-      </div>
+        <div className="flex h-screen items-center justify-center">
+            <Spinner size="large" />
+        </div>
     );
   }
 
+  // If user is logged in and trying to access an auth route, show a spinner while redirecting.
+  if (user && isAuthRoute) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <Spinner size="large" />
+        </div>
+    );
+  }
+
+  // In all other valid cases (e.g., logged-in user on protected route, or logged-out user on auth route),
+  // render the children.
   return <>{children}</>;
 }
